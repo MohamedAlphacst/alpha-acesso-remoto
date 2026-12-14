@@ -1,0 +1,17 @@
+name: Alpha Acesso - publicar versao
+
+# Gera o instalador Windows quando sobe uma tag "alpha-<versao>" (ex.: alpha-1.5.5-1) ou manualmente.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'alpha-*'
+
+jobs:
+  build:
+    uses: ./.github/workflows/alpha-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.ref_name }}
+      publish-update-metadata: false
