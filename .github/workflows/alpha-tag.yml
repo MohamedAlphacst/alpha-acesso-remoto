@@ -7,6 +7,9 @@ on:
     tags:
       - 'alpha-*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     uses: ./.github/workflows/alpha-build.yml
