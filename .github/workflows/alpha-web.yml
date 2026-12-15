@@ -75,6 +75,26 @@ jobs:
           tar xzf web_deps.tar.gz
           ls | head -20
 
+      - name: Rust (para gerar o bridge Dart)
+        uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: alpha-web-bridge
+      - name: LLVM e Clang (ffigen do bridge)
+        uses: KyleMayes/install-llvm-action@v2
+        with:
+          version: "15"
+
+      - name: Gerar o bridge Dart (flutter_rust_bridge 1.75.3)
+        shell: bash
+        run: |
+          cargo install flutter_rust_bridge_codegen --version 1.75.3 --features "uuid" --locked || cargo install flutter_rust_bridge_codegen --version 1.75.3 --features "uuid"
+          pushd rd/flutter && flutter pub get && popd
+          pushd rd
+          ~/.cargo/bin/flutter_rust_bridge_codegen --rust-input ./src/flutter_ffi.rs --dart-output ./flutter/lib/generated_bridge.dart
+          ls -la flutter/lib/generated_bridge*.dart
+          popd
+
       - name: flutter build web
         shell: bash
         working-directory: rd/flutter
