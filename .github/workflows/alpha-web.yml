@@ -30,6 +30,14 @@ jobs:
           submodules: recursive
           path: rd
 
+      - name: Baixar este fork (scripts de ajuste)
+        uses: actions/checkout@v4
+        with:
+          path: alpha
+
+      - name: Ajustes Alpha no cliente web
+        run: python3 alpha/.github/scripts/alpha-web-patch.py rd
+
       - name: Ferramentas (node, protoc, python)
         run: |
           sudo apt-get update -y
