@@ -56,10 +56,13 @@ jobs:
       - name: Gerar o JS (protos, traduções, bundle)
         shell: bash
         working-directory: rd/flutter/web/js
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
         run: |
-          corepack enable || true
-          npm install -g typescript
-          yarn --version || npm install -g yarn
+          # yarn.lock e do Yarn 2/3 (berry); o yarn 1 ignoraria o lock e puxaria @types/node novo (quebra o tsc 4.4).
+          corepack enable
+          corepack prepare yarn@3.6.4 --activate
+          yarn --version
           yarn install
           yarn build
           ls -la dist | head
