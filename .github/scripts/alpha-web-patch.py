@@ -50,7 +50,7 @@ troca(conn, [
 
 idx = raiz / "flutter/web/index.html"
 troca(idx, [
-    ('<title>RustDesk</title>', f'''<title>Alpha Acesso</title>
+    ('<title>RustDesk</title>', f'''<title>AlphaDesk</title>
   <script>
     // Alpha: servidor proprio pelo painel (wss em https) e chave publica propria, antes de o app carregar.
     (function () {{
@@ -59,7 +59,7 @@ troca(idx, [
       localStorage.setItem("key", "{KEY}");
     }})();
   </script>'''),
-    ('<meta name="apple-mobile-web-app-title" content="RustDesk">', '<meta name="apple-mobile-web-app-title" content="Alpha Acesso">'),
+    ('<meta name="apple-mobile-web-app-title" content="RustDesk">', '<meta name="apple-mobile-web-app-title" content="AlphaDesk">'),
 ])
 
 # tsc 4.4 do projeto nao entende os @types/node novos: nao checar .d.ts de terceiros.
@@ -90,7 +90,7 @@ for nome in ("firebase-app.js", "firebase-analytics.js"):
     idx.write_text(s, encoding="utf-8")
 # Marca: "RustDesk" -> "Alpha Acesso" nos textos da interface (traducoes e telas Flutter), nunca em nomes de arquivo/codigo.
 import glob
-MARCA = "Alpha Acesso"
+MARCA = "AlphaDesk"
 n = 0
 for f in glob.glob(str(raiz / "src/lang/*.rs")):
     t = open(f, encoding="utf-8").read()
