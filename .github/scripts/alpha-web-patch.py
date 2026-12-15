@@ -20,6 +20,11 @@ def troca(p, pares):
     print("ajustado", p)
 
 conn = raiz / "flutter/web/js/src/connection.ts"
+# Apaga a funcao testDelay inteira (sem uso, e o tsc reclama de funcao nao usada).
+c = conn.read_text(encoding="utf-8")
+ini = c.index("function testDelay() {"); fim = c.index("\n}\n", ini) + 3
+conn.write_text(c[:ini] + c[fim:], encoding="utf-8")
+
 troca(conn, [
     ('const HOSTS = [\n  "rs-sg.rustdesk.com",\n  "rs-cn.rustdesk.com",\n  "rs-us.rustdesk.com",\n];',
      f'const HOSTS = ["{HOST}"];'),
