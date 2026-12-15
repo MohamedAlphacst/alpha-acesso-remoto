@@ -1,0 +1,86 @@
+# Alpha Acesso - cliente web (experimental)
+# Compila o cliente web ABERTO do RustDesk, que só existiu até a tag 1.2.3 (depois o web passou a ser fechado),
+# para servir dentro do painel do Alpha Control. Disparo manual. Saída: artefato alpha-web-1.2.3 (pasta build/web).
+name: Alpha Acesso - cliente web 1.2.3
+
+on:
+  workflow_dispatch:
+    inputs:
+      base-href:
+        description: "Caminho onde o cliente web vai ser servido (começa e termina com /)"
+        required: false
+        default: "/acesso/"
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.10.6"
+  UPSTREAM_TAG: "1.2.3"
+
+jobs:
+  build-web:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Baixar o RustDesk ${{ env.UPSTREAM_TAG }} (com hbb_common)
+        uses: actions/checkout@v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: ${{ env.UPSTREAM_TAG }}
+          submodules: recursive
+          path: rd
+
+      - name: Ferramentas (node, protoc, python)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y protobuf-compiler python3
+          protoc --version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Flutter ${{ env.FLUTTER_VERSION }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Gerar o JS (protos, traduções, bundle)
+        shell: bash
+        working-directory: rd/flutter/web/js
+        run: |
+          corepack enable || true
+          npm install -g typescript
+          yarn --version || npm install -g yarn
+          yarn install
+          yarn build
+          ls -la dist | head
+
+      - name: Dependências web (ogv.js, yuv-canvas)
+        shell: bash
+        working-directory: rd/flutter/web
+        run: |
+          wget -q https://github.com/rustdesk/doc.rustdesk.com/releases/download/console/web_deps.tar.gz
+          tar xzf web_deps.tar.gz
+          ls | head -20
+
+      - name: flutter build web
+        shell: bash
+        working-directory: rd/flutter
+        run: |
+          flutter config --enable-web
+          flutter pub get
+          flutter build web --release --base-href "${{ github.event.inputs.base-href || '/acesso/' }}"
+          du -sh build/web
+          ls build/web | head -30
+
+      - name: Empacotar
+        shell: bash
+        working-directory: rd/flutter/build
+        run: tar czf alpha-web-${{ env.UPSTREAM_TAG }}.tar.gz web
+
+      - name: Guardar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: alpha-web-${{ env.UPSTREAM_TAG }}
+          path: rd/flutter/build/alpha-web-${{ env.UPSTREAM_TAG }}.tar.gz
