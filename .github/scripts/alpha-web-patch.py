@@ -88,4 +88,23 @@ for nome in ("firebase-app.js", "firebase-analytics.js"):
     s = idx.read_text(encoding="utf-8")
     s = re.sub(r'\s*<script[^>]*%s[^>]*></script>' % re.escape(nome), '', s)
     idx.write_text(s, encoding="utf-8")
+# Marca: "RustDesk" -> "Alpha Acesso" nos textos da interface (traducoes e telas Flutter), nunca em nomes de arquivo/codigo.
+import glob
+MARCA = "Alpha Acesso"
+n = 0
+for f in glob.glob(str(raiz / "src/lang/*.rs")):
+    t = open(f, encoding="utf-8").read()
+    # so o lado direito (valor traduzido): ("chave", "valor") -> troca RustDesk dentro do valor
+    def sub(m):
+        return m.group(1) + m.group(2).replace("RustDesk", MARCA) + m.group(3)
+    t2 = re.sub(r'(\("[^"]*",\s*")([^"]*)("\))', sub, t)
+    if t2 != t:
+        open(f, "w", encoding="utf-8").write(t2); n += 1
+for f in glob.glob(str(raiz / "flutter/lib/**/*.dart"), recursive=True):
+    t = open(f, encoding="utf-8").read()
+    t2 = re.sub(r"(['\"])RustDesk(['\"])", r"\1" + MARCA + r"\2", t)  # literais exatos
+    t2 = t2.replace("'RustDesk ", "'" + MARCA + " ").replace('"RustDesk ', '"' + MARCA + " ")
+    if t2 != t:
+        open(f, "w", encoding="utf-8").write(t2); n += 1
+print("marca aplicada em", n, "arquivos")
 print("ok")
